@@ -252,6 +252,16 @@
       .primary-btn svg{ width:17px; height:17px; fill:currentColor; }
       .foot-note{ text-align:center; color:var(--muted); font-size:12.5px; margin:2px 0 6px; }
 
+      /* ---------- 星尘演化 ---------- */
+      .evo-bar{ height:8px; border-radius:4px; background:var(--line); overflow:hidden; margin-top:5px; }
+      .evo-bar span{ display:block; height:100%; border-radius:4px; background:linear-gradient(90deg, #8a8f9c, var(--acc, var(--violet))); transition:width .3s ease; }
+      .evo-core{ margin-top:11px; }
+      .evo-core .ec-top{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:13.5px; }
+      .evo-core .ec-top b{ font-variant-numeric:tabular-nums; }
+      .evo-core .ec-sub{ font-size:12.5px; color:var(--muted); margin-top:2px; }
+      .seed-row{ display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; }
+      .seed-row .fld{ flex:1 1 130px; }
+
       /* ---------- 碰撞事件提示 ---------- */
       .event-toast{
         position:fixed; top:calc(58px + env(safe-area-inset-top)); left:50%;
@@ -280,6 +290,9 @@
     <!-- 悬浮控件：全部集中在右上角 -->
     <div class="float-bar">
       <button type="button" class="glass-btn" id="btnModeToggle" aria-label="浪漫模式（点击切到物理模式）" title="浪漫模式"><span class="mode-emoji" id="modeIcon">🌸</span></button>
+      <button type="button" class="glass-btn" id="btnEvo" aria-label="星尘演化 · 撒一把星尘" title="星尘演化 · 撒一把星尘">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.8 5.6L19 9l-5.2 1.4L12 16l-1.8-5.6L5 9l5.2-1.4L12 2zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14zM5 15l.7 2 2 .7-2 .7L5 20.4l-.7-2-2-.7 2-.7L5 15z"/></svg>
+      </button>
       <button type="button" class="glass-btn" id="btnPresets" aria-label="搭配预设" title="搭配预设">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></svg>
       </button>
@@ -428,7 +441,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4L11 13.6V4a1 1 0 0 1 1-1ZM5 19h14a1 1 0 1 1 0 2H5a1 1 0 1 1 0-2Z"/></svg>
             下载关系卡图片
           </button>
-          <p class="foot-note" style="margin-top:14px;">星叶双星小宇宙 · 第二版 — 公式负责运动，美术负责胡来。</p>
+          <p class="foot-note" style="margin-top:14px;">星叶双星小宇宙 · 第三版 — 从一团星尘开始，公式负责运动，美术负责胡来。</p>
         </section>
         </div>
 
@@ -436,6 +449,57 @@
         <section>
           <h2>搭配预设</h2>
           <div id="presetList"></div>
+        </section>
+        </div>
+
+        <div class="view-stack" id="viewEvo" hidden>
+        <section>
+          <h2>撒一把星尘</h2>
+          <p class="scope-note" style="margin:0 0 10px;">把一把原始星尘撒进一个盘里——位置、质量、速度全由种子决定。尘埃互相拉扯、碰撞、吞并，越吞越大、越吞越热，攒够了就会点燃成星。同一个种子、同样的数量和出生方式，撒出的永远是同一片星尘。</p>
+          <div class="seed-row">
+            <label class="fld"><span>星尘种子 seed</span><input type="text" id="evoSeed" inputmode="numeric" value="777" /></label>
+            <button type="button" class="toggle" id="btnSeedRandom">随机种子</button>
+            <button type="button" class="toggle" id="btnSeedCopy">复制种子</button>
+          </div>
+          <div class="fld" style="margin-top:12px;">
+            <span>出生方式</span>
+            <div class="seg on-light small" role="group" aria-label="出生方式">
+              <button type="button" id="btnBirthTwin" class="on">同盘双生</button>
+              <button type="button" id="btnBirthCapture">外来捕获</button>
+            </div>
+          </div>
+          <p class="scope-note" id="evoBirthNote">同盘双生：一个盘里同时长出两个核，一起长大，天生一对——运气不好两个核会撞成一个，那就只能改走捕获了。</p>
+          <div class="sld">
+            <div class="sld-top"><label for="evoDustN">星尘数量</label><output id="evoDustNVal">—</output></div>
+            <input type="range" id="evoDustN" min="150" max="1200" step="50" value="300" />
+          </div>
+          <p class="scope-note">手机上默认只撒 300 颗左右，帧率稳、不会发烫；想要漫天星尘就往上拉。数量也是种子参数的一部分——同种子、同数量，才是同一片星尘。</p>
+          <div class="sld">
+            <div class="sld-top"><label for="evoYps">时间流速</label><output id="evoYpsVal">—</output></div>
+            <input type="range" id="evoYps" min="0" max="80" value="60" />
+          </div>
+          <p class="scope-note">对数刻度：从每秒 1 年拉到每秒 1 亿年。星星形成要几百万年，变老要几十亿年——流速太慢，就只能看着尘埃慢慢转。</p>
+          <button type="button" class="primary-btn" id="btnScatter">按种子撒一把</button>
+          <div class="ctl-row">
+            <button type="button" class="toggle" id="btnScatterRandom">随机撒一把（新种子）</button>
+          </div>
+          <p class="scope-note">演化开始后，在画布上点任意位置，还能对着那儿再补撒一小把星尘。</p>
+          <p class="rel-status" id="evoStatus">还没撒。选好种子和出生方式，点上面那把星尘。</p>
+          <div id="evoCores"></div>
+          <div id="evoCapture" hidden>
+            <div class="sld">
+              <div class="sld-top"><label for="capSpeed">外来星的飞入速度</label><output id="capSpeedVal">—</output></div>
+              <input type="range" id="capSpeed" min="60" max="140" value="95" />
+            </div>
+            <p class="scope-note" id="capHint">—</p>
+            <button type="button" class="primary-btn" id="btnLaunch">让她飞进来</button>
+          </div>
+        </section>
+        <section>
+          <h2>命运时间轴</h2>
+          <div id="evoFate">
+            <p class="scope-note" style="margin:0;">质量决定命运（简化的恒星演化表）：多重，就决定了能烧多久、最后变成什么。等这对星星点燃了，这里会写下他们各自的一生。</p>
+          </div>
         </section>
         </div>
       </div>
@@ -916,6 +980,8 @@
       $("btnModeToggle").addEventListener("click", function(){ setMode(S.mode === "physics" ? "romance" : "physics"); });
       $("btnPresets").addEventListener("click", function(){ openView("presets"); });
       $("btnSystem").addEventListener("click", function(){ openView("system"); });
+      $("btnEvo").addEventListener("click", function(){ openView("evo"); });
+      bindEvo();
       $("speedRange").addEventListener("input", function(){
         S.speed = 0.2 + Math.pow(this.value/100, 1.6) * 3.3;
         paintRange(this); $("speedVal").textContent = "×" + S.speed.toFixed(1);
@@ -977,6 +1043,7 @@
       $("viewStar").hidden = view !== "star";
       $("viewSystem").hidden = view !== "system";
       $("viewPresets").hidden = view !== "presets";
+      $("viewEvo").hidden = view !== "evo";
       $("editorA").hidden = key !== "A";
       $("editorB").hidden = key !== "B";
       $("editorC").hidden = key !== "C";
@@ -999,6 +1066,12 @@
         $("dhName").textContent = "搭配预设";
         $("dhDesc").textContent = "六组现成搭配，点一组立刻换上。";
         $("dhRole").textContent = "预设方案";
+      } else if (view === "evo"){
+        $("dhOrb").style.background = "radial-gradient(circle at 40% 38%, #ffe9b8 0%, #a678e8 52%, #2fbf8f 100%)";
+        $("dhOrb").style.boxShadow = "0 0 26px rgba(190,160,255,.5)";
+        $("dhName").textContent = "星尘演化";
+        $("dhDesc").textContent = "种子 seed=" + evo.seed + " · " + (evo.birth === "twin" ? "同盘双生" : "外来捕获");
+        $("dhRole").textContent = "从一团星尘开始";
       }
     }
 
@@ -1327,6 +1400,521 @@
         if (editors[lightK] && (lightK !== "C" || S.third)) syncEditor(editors[lightK]);
       }
       refresh();
+    }
+
+    /* ================= 星尘演化（V3） =================
+       借鉴思路：Cosmos 的尘埃盘塌缩成星 + 碰撞合并；accretion 模拟器的
+       原行星盘吸积（空间上只算盘的整体引力 + 少数大核，轻量版 Barnes-Hut 思想）；
+       perihelion 的速度 Verlet 积分；Stellar Lab 的质量决定命运演化表。
+       全部随机数来自种子 RNG：同一种子 = 同一片星尘。 */
+    var EVO_MU = 520000; /* 盘的总引力参数（像素单位） */
+    var evo = {
+      active:false, phase:"idle", seed:777, birth:"twin",
+      yps:1e6, captureMult:0.95, captureMass:0.9, captureDist:260,
+      dustN:300, gainK:0.003,
+      years:0, particles:[], cores:[], incoming:null, flashes:[],
+      rng:null, bornT:0, uiT:0, bornKind:""
+    };
+    function mulberry32(seed){
+      var a = seed >>> 0;
+      return function(){
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        var t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function fmtYears(y){
+      if (!isFinite(y)) return "—";
+      if (y < 10000) return trimNum(y, 3) + " 年";
+      if (y < 1e8) return trimNum(y / 1e4, 3) + " 万年";
+      return trimNum(y / 1e8, 3) + " 亿年";
+    }
+    function hexRgb(hex){
+      var n = parseInt(hex.slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    function hexLerp(h1, h2, t){
+      var a = hexRgb(h1), b = hexRgb(h2);
+      return "rgb(" + Math.round(a[0] + (b[0] - a[0]) * t) + "," +
+                      Math.round(a[1] + (b[1] - a[1]) * t) + "," +
+                      Math.round(a[2] + (b[2] - a[2]) * t) + ")";
+    }
+    function coreByKind(kind){
+      for (var i = 0; i < evo.cores.length; i++) if (evo.cores[i].kind === kind) return evo.cores[i];
+      return null;
+    }
+    function coreRadius(c){ return 3 + Math.min(c.progress, 1) * 20; }
+
+    function scatterDust(){
+      var rng = mulberry32(evo.seed);
+      evo.rng = rng;
+      evo.active = true; evo.phase = "dust"; evo.years = 0;
+      evo.incoming = null; evo.bornT = 0; evo.flashes = []; evo.uiT = 0;
+      var twin = evo.birth === "twin";
+      var nC = twin ? (rng() < 0.38 ? 3 : 2) : (rng() < 0.3 ? 2 : 1);
+      evo.cores = [];
+      var baseAng = rng() * 6.283;
+      for (var i = 0; i < nC; i++){
+        var kind = i === 0 ? "A" : ((twin && i === 1) ? "B" : "C");
+        var ang = baseAng + i * (6.283 / nC) + (rng() - 0.5) * 0.7;
+        var rad = 85 + rng() * 105;
+        var v = Math.sqrt(EVO_MU / rad) * 0.97;
+        var tgt = kind === "A" ? 0.85 + rng() * 0.6
+                : kind === "B" ? 0.7 + rng() * 0.45
+                : 0.14 + rng() * 0.22;
+        evo.cores.push({
+          kind: kind,
+          name: kind === "A" ? S.A.name : (kind === "B" ? S.B.name : S.C.name),
+          x: Math.cos(ang) * rad, y: Math.sin(ang) * rad,
+          vx: -Math.sin(ang) * v, vy: Math.cos(ang) * v,
+          progress: 0.03, heat: 0, ignited: false, targetMass: tgt,
+          color:  kind === "A" ? "#2fbf8f" : (kind === "B" ? "#a678e8" : "#57c8b4"),
+          color2: kind === "A" ? "#c9ffe2" : (kind === "B" ? "#f2c14e" : "#e2fff5")
+        });
+      }
+      evo.particles = [];
+      var N = evo.dustN;
+      for (var j = 0; j < N; j++){
+        var a2 = rng() * 6.283;
+        var rr = 26 + Math.pow(rng(), 0.65) * 250;
+        var vv = Math.sqrt(EVO_MU / Math.max(rr, 30)) * (0.86 + rng() * 0.26);
+        evo.particles.push({
+          x: Math.cos(a2) * rr, y: Math.sin(a2) * rr,
+          vx: -Math.sin(a2) * vv + (rng() - 0.5) * 6,
+          vy:  Math.cos(a2) * vv + (rng() - 0.5) * 6,
+          m: 0.7 + rng() * 0.9, s: 0.9 + rng() * 1.3
+        });
+      }
+      updateEvoUI(true);
+      var totalM = 0;
+      evo.particles.forEach(function(p){ totalM += p.m; });
+      /* 增益按这盘星尘的总量标定：核吃掉约一半盘面（按核数均分）就够点燃，
+         这样 300 颗和 1200 颗的点燃时长基本一致，也不会把尘埃吃光了还点不着。 */
+      evo.gainK = evo.cores.length / (0.62 * Math.max(totalM, 1));
+      showToast("第 " + evo.seed + " 号种子撒下去了——" + N + " 颗星尘，看看这回长出几颗星。");
+    }
+
+    function stepEvo(dt){
+      /* 闪光衰减（暂停时也走） */
+      for (var fi = evo.flashes.length - 1; fi >= 0; fi--){
+        evo.flashes[fi].r += 150 * dt; evo.flashes[fi].life -= dt * 1.4;
+        if (evo.flashes[fi].life <= 0) evo.flashes.splice(fi, 1);
+      }
+      if (!S.playing) return;
+      evo.years += evo.yps * dt;
+      var sf = (0.25 + Math.log10(Math.max(evo.yps, 1)) * 0.20) * Math.max(S.speed, 0.2);
+      var h = Math.min(dt, 0.034) * sf;
+      var sub = 2, hh = h / sub, s2, i, j;
+      for (s2 = 0; s2 < sub; s2++){
+        /* 核：盘的整体引力 + 核间引力，速度 Verlet 式半步积分 */
+        evo.cores.forEach(function(c){
+          var r2 = c.x * c.x + c.y * c.y + 900;
+          var inv = EVO_MU / (r2 * Math.sqrt(r2));
+          c.vx -= c.x * inv * hh; c.vy -= c.y * inv * hh;
+        });
+        for (i = 0; i < evo.cores.length; i++) for (j = i + 1; j < evo.cores.length; j++){
+          var c1 = evo.cores[i], c2 = evo.cores[j];
+          var dx = c2.x - c1.x, dy = c2.y - c1.y;
+          var d2 = dx * dx + dy * dy + 500;
+          var iv = 60000 / (d2 * Math.sqrt(d2));
+          c1.vx += dx * iv * (0.3 + c2.progress) * hh; c1.vy += dy * iv * (0.3 + c2.progress) * hh;
+          c2.vx -= dx * iv * (0.3 + c1.progress) * hh; c2.vy -= dy * iv * (0.3 + c1.progress) * hh;
+        }
+        evo.cores.forEach(function(c){ c.x += c.vx * hh; c.y += c.vy * hh; });
+        /* 尘埃：整体引力 + 大核引力（小尘埃之间不互算，盘才跑得动） */
+        evo.particles.forEach(function(p){
+          var r2 = p.x * p.x + p.y * p.y + 400;
+          var inv = EVO_MU / (r2 * Math.sqrt(r2));
+          var ax = -p.x * inv, ay = -p.y * inv;
+          evo.cores.forEach(function(c){
+            var dx = c.x - p.x, dy = c.y - p.y;
+            var dd = dx * dx + dy * dy + 260;
+            var iv2 = (30000 + 240000 * c.progress) / (dd * Math.sqrt(dd));
+            ax += dx * iv2; ay += dy * iv2;
+          });
+          var rr = Math.sqrt(r2);
+          if (rr > 430){ ax -= p.x / rr * 26; ay -= p.y / rr * 26; }
+          p.vx += ax * hh; p.vy += ay * hh;
+          p.x += p.vx * hh; p.y += p.vy * hh;
+        });
+      }
+      if (evo.phase === "dust"){
+        evo.cores.forEach(function(c){
+          if (!c.ignited){
+            var capR = 13 + 30 * c.progress;
+            for (var k = evo.particles.length - 1; k >= 0; k--){
+              var p = evo.particles[k];
+              var dx = p.x - c.x, dy = p.y - c.y;
+              if (dx * dx + dy * dy < capR * capR){
+                c.progress += p.m * evo.gainK * (0.45 + sf * 0.55);
+                evo.particles.splice(k, 1);
+              }
+            }
+            /* 尘埃快吃光时，盘里残余气体还慢慢往核上掉——保证不会卡在点不着的尴尬上 */
+            if (evo.particles.length < 15) c.progress += dt * 0.02;
+          }
+          c.heat += (Math.min(c.progress, 1) - c.heat) * 0.04;
+          if (c.progress >= 1 && !c.ignited){
+            c.progress = 1; c.ignited = true;
+            evo.flashes.push({ x: c.x, y: c.y, r: 8, life: 1, color: c.color });
+            showToast(c.name + " 点燃了！攒够 " + trimNum(c.targetMass, 3) + " 个太阳质量，从一团灰变成了一颗星。");
+          }
+        });
+        /* 两个核靠太近、速度又慢 → 合成一个（这盘就只长出一颗） */
+        for (i = 0; i < evo.cores.length; i++) for (j = i + 1; j < evo.cores.length; j++){
+          var m1 = evo.cores[i], m2 = evo.cores[j];
+          var mdx = m2.x - m1.x, mdy = m2.y - m1.y;
+          var md = Math.hypot(mdx, mdy);
+          var mvr = Math.hypot(m2.vx - m1.vx, m2.vy - m1.vy);
+          if (md < (coreRadius(m1) + coreRadius(m2)) * 0.75 && mvr < 26){
+            var big = m1.progress >= m2.progress ? m1 : m2;
+            var small = big === m1 ? m2 : m1;
+            big.progress = Math.min(1.1, (big.progress + small.progress) * 0.94);
+            big.targetMass += small.targetMass * 0.9;
+            evo.flashes.push({ x: small.x, y: small.y, r: 6, life: 0.9, color: small.color });
+            evo.cores.splice(evo.cores.indexOf(small), 1);
+            showToast("两个核撞到一起，合成了一个——这盘只长得出一颗星了。");
+            i = 99; break;
+          }
+        }
+        var cA = coreByKind("A"), cB = coreByKind("B");
+        if (evo.birth === "capture" && cA && cA.ignited){
+          evo.phase = "awaitCapture"; updateEvoUI(true);
+          showToast("盘里只长出了 " + cA.name + " 一颗。调好外来星的速度，让另一颗飞进来吧。");
+        } else if (cA && cA.ignited && cB && cB.ignited){
+          evo.phase = "birthing"; evo.bornT = 0;
+          showToast("两颗星都点燃了——同盘双生，天生一对。");
+        } else if (cA && cA.ignited && !cB){
+          evo.phase = "awaitCapture"; updateEvoUI(true);
+          showToast("盘里只长出了 " + cA.name + " 一颗。调好外来星的速度，让另一颗飞进来吧。");
+        }
+      }
+      if (evo.phase === "birthing"){
+        evo.bornT += dt;
+        if (evo.bornT > 1.4) applyBirth(evo.bornKind === "捕获");
+      }
+      if (evo.incoming) stepIncoming(dt, sf);
+      evo.uiT += dt;
+      if (evo.uiT > 0.25){ evo.uiT = 0; updateEvoUI(false); }
+    }
+
+    function stepIncoming(dt, sf){
+      var inc = evo.incoming, A = coreByKind("A");
+      if (!A){ evo.incoming = null; return; }
+      var mu = EVO_MU * (0.4 + 0.6 * A.progress);
+      var h = Math.min(dt, 0.034) * (0.9 + sf * 0.35);
+      var hh = h / 4;
+      for (var s = 0; s < 4; s++){
+        var dx = A.x - inc.x, dy = A.y - inc.y;
+        var d2 = dx * dx + dy * dy + 300;
+        var iv = mu / (d2 * Math.sqrt(d2));
+        inc.vx += dx * iv * hh; inc.vy += dy * iv * hh;
+        inc.x += inc.vx * hh; inc.y += inc.vy * hh;
+      }
+      inc.trail.push({ x: inc.x, y: inc.y });
+      if (inc.trail.length > 90) inc.trail.shift();
+      inc.t += dt;
+      var ddx = inc.x - A.x, ddy = inc.y - A.y;
+      var d = Math.hypot(ddx, ddy);
+      var rC = Math.hypot(inc.x, inc.y);
+      if (d < coreRadius(A) + 15){
+        evo.incoming = null; evo.phase = "awaitCapture";
+        evo.flashes.push({ x: inc.x, y: inc.y, r: 6, life: 0.9, color: "#a678e8" });
+        showToast("太慢了——她一头撞上 " + A.name + "，合成了一团。把速度调高一点再试。");
+        updateEvoUI(true); return;
+      }
+      if (rC > 820){
+        evo.incoming = null; evo.phase = "awaitCapture";
+        showToast("太快了——她擦肩飞走了，只留下一道弯了的轨迹。把速度调低一点再试。");
+        updateEvoUI(true); return;
+      }
+      var energy = (inc.vx * inc.vx + inc.vy * inc.vy) / 2 - mu / Math.max(d, 20);
+      if (energy < 0 && inc.t > 3.4 && d < 430){
+        evo.captureDist = d; evo.captureMass = inc.targetMass;
+        evo.incoming = null; evo.phase = "birthing"; evo.bornT = 0; evo.bornKind = "捕获";
+        showToast("抓住了！速度刚刚好，她被 " + A.name + " 的引力留了下来。");
+      }
+    }
+
+    function launchIncoming(){
+      var A = coreByKind("A");
+      if (!A || evo.incoming) return;
+      var rng = evo.rng || mulberry32(evo.seed + 99);
+      var phi = rng() * 6.283;
+      var px = Math.cos(phi) * 560, py = Math.sin(phi) * 560;
+      var mult = evo.captureMult;
+      var b = mult < 0.8 ? 12 : (mult <= 1.05 ? 108 : 66);
+      var tx = A.x + Math.cos(phi + 1.571) * b, ty = A.y + Math.sin(phi + 1.571) * b;
+      var dx = tx - px, dy = ty - py, L = Math.hypot(dx, dy) || 1;
+      var mu = EVO_MU * (0.4 + 0.6 * A.progress);
+      var sp = mult * Math.sqrt(2 * mu / 560);
+      evo.incoming = { x: px, y: py, vx: dx / L * sp, vy: dy / L * sp, t: 0, trail: [], targetMass: 0.72 + rng() * 0.34 };
+      evo.phase = "capturing";
+      updateEvoUI(true);
+    }
+
+    function starFromCore(b, core, type){
+      b.name = core.name; b.type = type;
+      b.mass = core.targetMass;
+      b.radius = Math.round(696000 * Math.pow(core.targetMass, 0.8));
+      b.temp = Math.round(Math.max(2600, Math.min(7600, 5778 * Math.pow(core.targetMass, 0.55))));
+      b.state = "plasma"; b.comp = "hhe";
+      b.color = core.color; b.color2 = core.color2;
+    }
+    function distFromPx(sep){
+      var d = 0.31 * Math.pow(Math.max(sep, 40) / 210, 2.0);
+      return Math.max(0.05, Math.min(2.5, d));
+    }
+    function applyBirth(isCapture){
+      var A = coreByKind("A");
+      if (!A){ evo.active = false; return; }
+      starFromCore(S.A, A, "star");
+      if (isCapture){
+        S.B.name = S.B.name || "卢卢";
+        S.B.type = "varstar"; S.B.mass = evo.captureMass;
+        S.B.radius = Math.round(696000 * Math.pow(evo.captureMass, 0.8));
+        S.B.temp = Math.round(5778 * Math.pow(evo.captureMass, 0.55)) + 500;
+        S.B.state = "plasma"; S.B.comp = "hhe";
+        S.B.color = "#a678e8"; S.B.color2 = "#f2c14e";
+        S.dist = distFromPx(evo.captureDist);
+        evo.bornKind = "捕获";
+      } else {
+        var B = coreByKind("B");
+        if (!B){ evo.phase = "awaitCapture"; updateEvoUI(true); return; }
+        starFromCore(S.B, B, "varstar");
+        S.dist = distFromPx(Math.hypot(B.x - A.x, B.y - A.y));
+        evo.bornKind = "同盘双生";
+        var C = coreByKind("C");
+        if (C && C.ignited){
+          starFromCore(S.C, C, "star");
+          S.third = true; syncThirdUI();
+        }
+      }
+      S.ecc = 0.08;
+      syncEditor(editors.A); syncEditor(editors.B); syncEditor(editors.C);
+      syncSystem(); seedSim(); refresh();
+      evo.active = false; evo.phase = "born";
+      renderFate(); updateEvoUI(true);
+      showToast(evo.bornKind === "捕获"
+        ? "捕获成功——一颗盘里生的，一颗外面来的，从此绕着彼此转。收起面板看他们转起来吧。"
+        : "双生完成——同一盘星尘里一起长大的两颗星。收起面板看他们转起来吧。");
+    }
+
+    function fateOf(m){
+      if (m < 0.5) return { life: "超过一千亿年", path: "红矮星，慢悠悠地烧，最后安静冷却成黑矮星" };
+      if (m < 8){
+        var g = 10 * Math.pow(m, -2.5) * 10; /* 主序寿命，亿年 */
+        return { life: "约 " + trimNum(g, 3) + " 亿年", path: "膨胀成红巨星，外层飘散，最后留下一颗白矮星" };
+      }
+      if (m < 20) return { life: "只有几千万年", path: "烧得轰轰烈烈，最后超新星爆发，留下一颗中子星" };
+      return { life: "只有几百万年", path: "超新星爆发之后，核心坍缩成黑洞" };
+    }
+    function renderFate(){
+      var box = $("evoFate"); if (!box) return;
+      var html = "";
+      [S.A, S.B].forEach(function(b){
+        var f = fateOf(b.mass);
+        html += '<div class="evo-core" style="--acc:' + b.color + '">' +
+          '<div class="ec-top"><span><span class="p-dot" style="background:' + b.color + ';color:' + b.color + ';display:inline-block;margin-right:6px"></span>' +
+          escHtml(b.name) + " · " + fmtMass(b.mass) + '</span></div>' +
+          '<div class="ec-sub">主序寿命 ' + f.life + '；归宿：' + f.path + '。</div></div>';
+      });
+      if (evo.bornKind) html += '<p class="scope-note">这对的出生方式：' + evo.bornKind + ' · 种子 seed=' + evo.seed + '。把种子发给对方，用同一个种子撒，就是同一对。</p>';
+      box.innerHTML = html;
+    }
+
+    function updateEvoUI(force){
+      var st = $("evoStatus"); if (!st) return;
+      var A = coreByKind("A");
+      if (evo.phase === "idle") st.textContent = "还没撒。选好种子和出生方式，点上面那把星尘。";
+      else if (evo.phase === "dust") st.textContent = "星尘正在凝聚 · 已流逝 " + fmtYears(evo.years) + " · 还剩 " + evo.particles.length + " 颗尘埃在盘里转。";
+      else if (evo.phase === "awaitCapture") st.textContent = (A ? A.name : "第一颗星") + " 已经点燃，独自在盘里转着。调好速度，让另一颗飞进来——太快飞走，太慢撞上，刚刚好才会被抓住。";
+      else if (evo.phase === "capturing") st.textContent = "她飞进来了……引力正在替他们做决定。";
+      else if (evo.phase === "birthing") st.textContent = "两颗星都齐了，正在摆进彼此的轨道。";
+      else if (evo.phase === "born") st.textContent = "演化完成（" + evo.bornKind + " · seed=" + evo.seed + "）。收起面板，就是他们在星图里转的样子了。";
+      var box = $("evoCores");
+      if (box){
+        box.innerHTML = evo.cores.map(function(c){
+          var pct = Math.round(Math.min(c.progress, 1) * 100);
+          var temp = Math.round(60 + Math.pow(Math.min(c.progress, 1), 2) * (5778 * Math.pow(c.targetMass, 0.55) - 60));
+          return '<div class="evo-core" style="--acc:' + c.color + '">' +
+            '<div class="ec-top"><span>' + escHtml(c.name) + (c.kind === "C" ? "（小核）" : "") + '</span><b>' +
+            (c.ignited ? "已点燃 · " + fmtMass(c.targetMass) : pct + "%") + '</b></div>' +
+            '<div class="evo-bar"><span style="width:' + pct + '%"></span></div>' +
+            '<div class="ec-sub">' + (c.ignited ? "核聚变已经开始，它是一颗星了。" :
+              "已吞下约 " + pct + "% 的尘埃 · 约 " + trimNum(temp, 3) + " K，还在升温") + '</div></div>';
+        }).join("");
+      }
+      var cap = $("evoCapture");
+      if (cap) cap.hidden = !(evo.phase === "awaitCapture" || evo.phase === "capturing");
+      if (evo.active) $("chipInfo").textContent = "星尘演化 · seed=" + evo.seed + " · 已流逝 " + fmtYears(evo.years);
+    }
+
+    function syncBirthSeg(){
+      $("btnBirthTwin").classList.toggle("on", evo.birth === "twin");
+      $("btnBirthCapture").classList.toggle("on", evo.birth === "capture");
+      $("evoBirthNote").textContent = evo.birth === "twin"
+        ? "同盘双生：一个盘里同时长出两个核，一起长大，天生一对——运气不好两个核会撞成一个，那就只能改走捕获了。"
+        : "外来捕获：盘里只长出一颗，另一颗从盘外飞进来。速度刚好被抓住，太快擦肩飞走，太慢一头撞上来。";
+      if (S.view === "evo") syncSelectionUI();
+    }
+    function syncCapHint(){
+      var m = evo.captureMult;
+      $("capSpeedVal").textContent = "×" + m.toFixed(2) + " 捕获速度";
+      $("capHint").textContent = m > 1.05 ? "这个速度多半会擦肩飞走——引力留不住她。"
+        : (m < 0.8 ? "这个速度太慢，多半会一头撞上去。" : "这个速度有机会被稳稳抓住。");
+      paintRange($("capSpeed"));
+    }
+    function bindEvo(){
+      $("evoSeed").addEventListener("input", function(){
+        var v = parseInt(this.value.replace(/\D/g, ""), 10);
+        if (isFinite(v)) evo.seed = Math.abs(v) % 1000000000;
+        if (S.view === "evo") syncSelectionUI();
+      });
+      $("btnSeedRandom").addEventListener("click", function(){
+        evo.seed = Math.floor(Math.random() * 900000) + 1;
+        $("evoSeed").value = evo.seed;
+        if (S.view === "evo") syncSelectionUI();
+        showToast("新种子：seed=" + evo.seed + "。撒一把试试？");
+      });
+      $("btnSeedCopy").addEventListener("click", function(){
+        var txt = "星尘种子 seed=" + evo.seed + " · " + (evo.birth === "twin" ? "同盘双生" : "外来捕获") + " · 星尘 " + evo.dustN + " 颗" +
+                  " —— 在星叶双星小宇宙的星尘演化里填这个种子、调成同样的数量撒一把，就是同一片星尘、同一对星星。";
+        var done = function(){ showToast("种子复制好了：seed=" + evo.seed + "，发给对方，用同一个种子撒就是同一对。"); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done);
+        else done();
+      });
+      $("btnBirthTwin").addEventListener("click", function(){ evo.birth = "twin"; syncBirthSeg(); });
+      $("btnBirthCapture").addEventListener("click", function(){ evo.birth = "capture"; syncBirthSeg(); });
+      $("evoYps").addEventListener("input", function(){
+        evo.yps = Math.pow(10, this.value / 10);
+        $("evoYpsVal").textContent = "每秒 " + fmtYears(evo.yps);
+        paintRange(this);
+      });
+      $("capSpeed").addEventListener("input", function(){
+        evo.captureMult = this.value / 100;
+        syncCapHint();
+      });
+      $("btnScatter").addEventListener("click", scatterDust);
+      $("btnScatterRandom").addEventListener("click", function(){
+        evo.seed = Math.floor(Math.random() * 900000) + 1;
+        $("evoSeed").value = evo.seed;
+        if (S.view === "evo") syncSelectionUI();
+        scatterDust();
+      });
+      $("evoDustN").addEventListener("input", function(){
+        evo.dustN = Number(this.value);
+        $("evoDustNVal").textContent = evo.dustN + " 颗";
+        paintRange(this);
+      });
+      var coarsePtr = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      evo.dustN = (coarsePtr || window.innerWidth < 760) ? 300 : 650;
+      $("evoDustN").value = evo.dustN;
+      $("evoDustNVal").textContent = evo.dustN + " 颗";
+      paintRange($("evoDustN"));
+      $("btnLaunch").addEventListener("click", launchIncoming);
+      evo.yps = Math.pow(10, $("evoYps").value / 10);
+      $("evoYpsVal").textContent = "每秒 " + fmtYears(evo.yps);
+      paintRange($("evoYps"));
+      syncCapHint(); syncBirthSeg();
+    }
+    function loadSeedFromHash(){
+      if (!location.hash) return false;
+      var ms = location.hash.match(/seed=(\d+)/);
+      if (!ms) return false;
+      evo.seed = parseInt(ms[1], 10);
+      $("evoSeed").value = evo.seed;
+      var mb = location.hash.match(/birth=(twin|capture)/);
+      if (mb) evo.birth = mb[1];
+      syncBirthSeg();
+      scatterDust();
+      openView("evo");
+      return true;
+    }
+
+    function drawEvo(time){
+      ctx.save();
+      ctx.translate(W / 2 + cam.x, H / 2 + cam.y);
+      ctx.rotate(cam.rot);
+      ctx.scale(cam.scale, cam.scale);
+      /* 原始星盘 */
+      var dg = ctx.createRadialGradient(0, 0, 10, 0, 0, 300);
+      dg.addColorStop(0, "rgba(150,140,190,.13)");
+      dg.addColorStop(0.7, "rgba(120,110,170,.06)");
+      dg.addColorStop(1, "rgba(120,110,170,0)");
+      ctx.fillStyle = dg;
+      ctx.beginPath(); ctx.arc(0, 0, 300, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, 292, 0, 6.283);
+      ctx.strokeStyle = "rgba(190,200,240,.12)"; ctx.lineWidth = 1 / cam.scale; ctx.stroke();
+      /* 尘埃：冷灰 → 随整体升温发暖 */
+      var heatAll = 0;
+      evo.cores.forEach(function(c){ heatAll = Math.max(heatAll, c.heat); });
+      evo.particles.forEach(function(p){
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283);
+        ctx.fillStyle = hexLerp("#8f96a8", "#ffd9a0", heatAll * 0.8);
+        ctx.globalAlpha = 0.75;
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      /* 点燃闪光 */
+      evo.flashes.forEach(function(f){
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283);
+        ctx.strokeStyle = hexA(f.color, Math.max(0, f.life) * 0.7);
+        ctx.lineWidth = 2 / cam.scale; ctx.stroke();
+      });
+      /* 凝聚核：灰 → 本命色，越吞越大 */
+      evo.cores.forEach(function(c){
+        var r = coreRadius(c);
+        var col = hexLerp("#7d838f", c.color, Math.pow(c.heat, 0.7));
+        var glowR = r * (c.ignited ? 3.2 : 2.0);
+        ctx.save(); ctx.translate(c.x, c.y);
+        var gg = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, glowR);
+        gg.addColorStop(0, hexA(c.color, c.ignited ? 0.5 : 0.16 + c.heat * 0.2));
+        gg.addColorStop(1, hexA(c.color, 0));
+        ctx.fillStyle = gg;
+        ctx.beginPath(); ctx.arc(0, 0, glowR, 0, 6.283); ctx.fill();
+        var sg = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+        sg.addColorStop(0, c.ignited ? c.color2 : "#c9ccd4");
+        sg.addColorStop(0.55, col);
+        sg.addColorStop(1, shade(c.color, -50));
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283);
+        ctx.fillStyle = sg; ctx.fill();
+        if (!c.ignited){
+          ctx.beginPath();
+          ctx.arc(0, 0, r + 6, -1.571, -1.571 + Math.min(c.progress, 1) * 6.283);
+          ctx.strokeStyle = hexA(c.color, 0.8); ctx.lineWidth = 2 / cam.scale; ctx.stroke();
+        }
+        ctx.font = "600 " + (12.5 / cam.scale) + "px 'Noto Sans SC', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(240,244,255,.92)";
+        ctx.fillText(c.ignited ? c.name : c.name + " · 凝聚中", 0, -r - 10 / cam.scale);
+        ctx.textAlign = "left";
+        ctx.restore();
+      });
+      /* 外来星 */
+      if (evo.incoming){
+        var inc = evo.incoming;
+        if (inc.trail.length > 1){
+          ctx.beginPath();
+          inc.trail.forEach(function(tp, idx){ if (idx === 0) ctx.moveTo(tp.x, tp.y); else ctx.lineTo(tp.x, tp.y); });
+          ctx.strokeStyle = hexA("#a678e8", 0.55); ctx.lineWidth = 1.6 / cam.scale; ctx.stroke();
+        }
+        var ig = ctx.createRadialGradient(inc.x - 4, inc.y - 4, 2, inc.x, inc.y, 40);
+        ig.addColorStop(0, "rgba(167,120,232,.5)"); ig.addColorStop(1, "rgba(167,120,232,0)");
+        ctx.fillStyle = ig;
+        ctx.beginPath(); ctx.arc(inc.x, inc.y, 40, 0, 6.283); ctx.fill();
+        var og = ctx.createRadialGradient(inc.x - 4, inc.y - 4, 2, inc.x, inc.y, 13);
+        og.addColorStop(0, "#f2c14e"); og.addColorStop(0.55, "#a678e8"); og.addColorStop(1, shade("#a678e8", -50));
+        ctx.fillStyle = og;
+        ctx.beginPath(); ctx.arc(inc.x, inc.y, 13, 0, 6.283); ctx.fill();
+        ctx.font = "600 " + (12.5 / cam.scale) + "px 'Noto Sans SC', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(240,244,255,.92)";
+        ctx.fillText(S.B.name + "（外来）", inc.x, inc.y - 24);
+        ctx.textAlign = "left";
+      }
+      ctx.restore();
     }
 
     /* ================= Canvas 渲染 ================= */
@@ -1686,6 +2274,12 @@
       });
       ctx.globalAlpha = 1;
 
+      if (evo.active){
+        stepEvo(dt);
+        drawEvo(time);
+        return;
+      }
+
       var keys = activeKeys();
       var pos = {}, posPrev = {};
       keys.forEach(function(k){
@@ -1869,7 +2463,26 @@
       zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0013));
     }, { passive:false });
 
+    function addDustBurst(sx, sy){
+      if (evo.phase !== "dust" && evo.phase !== "awaitCapture" && evo.phase !== "capturing") return;
+      var w = screenToWorld(sx, sy);
+      var rng = evo.rng || Math.random;
+      var r = Math.hypot(w.x, w.y) || 1;
+      var vv = Math.sqrt(EVO_MU / Math.max(r, 30));
+      var tvx = -w.y / r * vv, tvy = w.x / r * vv;
+      for (var i = 0; i < 36; i++){
+        var a = rng() * 6.283, rr = rng() * 26;
+        evo.particles.push({
+          x: w.x + Math.cos(a) * rr, y: w.y + Math.sin(a) * rr,
+          vx: tvx + (rng() - 0.5) * 22, vy: tvy + (rng() - 0.5) * 22,
+          m: 0.7 + rng() * 0.9, s: 0.9 + rng() * 1.3
+        });
+      }
+      showToast("在那儿补撒了一小把星尘。");
+    }
     function handleTap(x, y){
+      if (evo.active){ addDustBurst(x, y); return; }
+      if (S.view === "evo"){ scatterDust(); return; }
       var hit = null;
       activeKeys().forEach(function(k){
         var sp = screenPos[k];
@@ -1992,6 +2605,7 @@
     setMode(S.mode);
     resize();
     if (!loadFromHash()) seedSim();
+    loadSeedFromHash();
     if (window.ResizeObserver) new ResizeObserver(resize).observe(document.body);
     window.addEventListener("resize", resize);
     requestAnimationFrame(function(t){ lastT = t; requestAnimationFrame(frame); });
